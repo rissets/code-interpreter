@@ -22,3 +22,5 @@ data/
 
 # Editor config
 .vscode/
+
+.DS_Store
