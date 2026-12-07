@@ -15,10 +15,9 @@ global:
   storageClass: ""
 
 # Shared token for internal service-to-service requests between the public API,
-# file-server, tool-call-server, worker, and sandbox API. Override for every
-# production install.
+# file-server, tool-call-server, worker, and sandbox API. Required (no default).
 internalServiceAuth:
-  token: "changeme-in-production"
+  token: ""
 
 hardenedSandboxMode: true
 
@@ -40,9 +39,9 @@ otel:
   resourceAttributes: ""
 
 # Encrypted grants/handles owned by the egress gateway. Sandbox-runner,
-# service-api, and service-worker never receive this secret.
+# service-api, and service-worker never receive this secret. Required (min 32 bytes; no default).
 egressGrant:
-  secret: "changeme-egress-grant-secret-32-bytes-minimum"
+  secret: ""
   ttlSeconds: 900
   ledgerRequired: true
   ledgerTtlGraceSeconds: 300
@@ -445,7 +444,7 @@ redis:
   architecture: standalone  # Use 'replication' for HA
   auth:
     enabled: true
-    password: "changeme-in-production"
+    password: ""
 
   master:
     persistence:
@@ -468,7 +467,7 @@ minio:
   mode: standalone  # Use 'distributed' for HA
   auth:
     rootUser: minioadmin
-    rootPassword: "changeme-in-production"
+    rootPassword: ""
 
   persistence:
     enabled: true
