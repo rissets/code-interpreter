@@ -1,8 +1,31 @@
+import crypto from 'node:crypto';
 import {
   checkpointPipelineBudgetMs,
   env,
   lambdaMicrovmNumericConfigError,
 } from './config';
+
+// VA-62: Reject Ed25519 manifest key and dev placeholder tokens that were previously committed.
+const COMPROMISED_MANIFEST_PRIVATE_KEY_SHA256 = new Set([
+  '80e02a3fcea9ec182a0477ff9ad3f5fa8f4033f77f20ef204c54a0d20d438e81',
+]);
+
+function rejectCompromisedDefaultSecret(name: string, value: string | undefined): void {
+  const trimmed = (value ?? '').trim();
+  if (!trimmed) return;
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith('localdev-') || lower.startsWith('changeme')) {
+    throw new SecureStartupConfigError(
+      `${name} must not use a default placeholder value in CODEAPI_HARDENED_SANDBOX_MODE (VA-62)`,
+    );
+  }
+  const hash = crypto.createHash('sha256').update(trimmed, 'utf8').digest('hex');
+  if (COMPROMISED_MANIFEST_PRIVATE_KEY_SHA256.has(hash)) {
+    throw new SecureStartupConfigError(
+      `${name} uses a revoked default key and must be rotated (VA-62)`,
+    );
+  }
+}
 import { INTERNAL_SERVICE_TOKEN_ENV } from './internal-service-auth';
 import { isValidBridgeWorkerId } from '../../packages/code/src/protocol';
 import { isBridgeEnabled } from './bridge/enabled';
@@ -22,6 +45,7 @@ function requireValue(name: string, value: string | undefined): void {
   if (!nonEmpty(value)) {
     throw new SecureStartupConfigError(`${name} is required in CODEAPI_HARDENED_SANDBOX_MODE`);
   }
+  rejectCompromisedDefaultSecret(name, value);
 }
 
 function requireStrongSecret(name: string, value: string | undefined, minBytes = 32): void {

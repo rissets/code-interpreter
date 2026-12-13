@@ -1,5 +1,11 @@
+import crypto from 'node:crypto';
 import { config } from './config';
 import { workspaceIsolationConfigErrors } from './workspace-isolation';
+
+// VA-62: Reject the Ed25519 public key that was previously committed in docker-compose.yaml.
+const COMPROMISED_MANIFEST_PUBLIC_KEY_SHA256 = new Set([
+  'c4337f680e81b6a316b70983ba1f71448df6fc29c53a5efa733a97685cd09a93',
+]);
 
 const ALLOWED_LAMBDA_MICROVM_AWS_ENV = new Set([
   'AWS_LAMBDA_MICROVM_IMAGE_ARN',
@@ -83,6 +89,15 @@ export function validateHardenedSandboxStartup(): void {
   }
   if (!config.execution_manifest_public_key.trim()) {
     throw new SandboxSecureStartupError('SANDBOX_EXECUTION_MANIFEST_PUBLIC_KEY is required in hardened mode');
+  }
+  const pubKeyHash = crypto
+    .createHash('sha256')
+    .update(config.execution_manifest_public_key.trim(), 'utf8')
+    .digest('hex');
+  if (COMPROMISED_MANIFEST_PUBLIC_KEY_SHA256.has(pubKeyHash)) {
+    throw new SandboxSecureStartupError(
+      'SANDBOX_EXECUTION_MANIFEST_PUBLIC_KEY uses a revoked default key and must be rotated (VA-62)',
+    );
   }
   if (config.execution_manifest_secret.trim()) {
     throw new SandboxSecureStartupError('Manifest HMAC secrets are forbidden in sandbox-runner hardened mode');

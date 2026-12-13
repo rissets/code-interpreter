@@ -4,16 +4,10 @@
 # Usage:
 #   helm install codeapi ./helm/codeapi -f ./helm/codeapi/values-local.yaml
 
-# =============================================================================
-# TEST-ONLY KEYPAIR — also hardcoded in unit tests, never use outside local dev
-# (api/src/execution-manifest-request.test.ts, service/src/execution-manifest.test.ts,
-# service/src/sandbox-dispatch.test.ts). This Ed25519 keypair is publicly known;
-# anyone can sign execute manifests for it. Real deployments MUST generate their
-# own keypair — see README.md "Execution manifest signing keys".
-# =============================================================================
+# Generate a fresh Ed25519 keypair before installing locally (VA-62: never commit private keys).
 executionManifest:
-  privateKey: "MC4CAQAwBQYDK2VwBCIEIBoxzSJjQ5jTVyuohHtlD+uDGqv/tZ6hQS2CmxuOg2Wn"
-  publicKey: "MCowBQYDK2VwAyEAeY3PRoTS3adfU6E3gQUB5hSZdrdMSw6OrKkH4UhYh0U="
+  privateKey: ""
+  publicKey: ""
 
 # Use local images (already loaded into cluster)
 api:

@@ -271,6 +271,22 @@ describe('hardened CodeAPI startup config', () => {
     env.EGRESS_LEDGER_REQUIRED = false;
     expect(() => validateEgressGatewayHardenedConfig()).toThrow('CODEAPI_EGRESS_LEDGER_REQUIRED');
   });
+
+  test('rejects localdev placeholder secrets in hardened mode (VA-62)', () => {
+    env.HARDENED_SANDBOX_MODE = true;
+    env.EGRESS_GATEWAY_URL = 'http://egress-gateway:3190';
+    env.EXECUTION_MANIFEST_PRIVATE_KEY = 'unique-non-default-private-key';
+    process.env.CODEAPI_INTERNAL_SERVICE_TOKEN = 'localdev-internal-service-token';
+    expect(() => validateWorkerHardenedConfig()).toThrow('VA-62');
+
+    process.env.CODEAPI_INTERNAL_SERVICE_TOKEN = 'unique-internal-token';
+    env.EGRESS_GRANT_SECRET = 'localdev-egress-grant-secret-change-me-32b';
+    env.EGRESS_LEDGER_REQUIRED = true;
+    env.EGRESS_GATEWAY_FILE_SERVER_URL = 'http://file-server:3000';
+    env.EGRESS_GATEWAY_TOOL_CALL_SERVER_URL = 'http://tool-call-server:3033';
+    process.env.REDIS_HOST = 'redis';
+    expect(() => validateEgressGatewayHardenedConfig()).toThrow('VA-62');
+  });
 });
 
 describe('sandbox backend policy', () => {

@@ -160,4 +160,11 @@ describe('hardened sandbox-runner startup config', () => {
     config.workspace_reaper_max_age_seconds = 10;
     expect(() => validateHardenedSandboxStartup()).toThrow('SANDBOX_WORKSPACE_REAPER_MAX_AGE_SECONDS');
   });
+
+  test('rejects revoked committed default manifest public key (VA-62)', () => {
+    setValidHardenedConfig();
+    config.execution_manifest_public_key =
+      Buffer.from('302a300506032b6570032100798dcf4684d2dda75f53a137810501e6149976b74c4b0e8eaca907e148588745', 'hex').toString('base64');
+    expect(() => validateHardenedSandboxStartup()).toThrow('VA-62');
+  });
 });
